@@ -14,6 +14,11 @@ const envSchema = z.object({
   WEB_INTERNAL_URL: z.url().default('http://localhost:3000'),
   // How long a verified session is cached in Redis (capped by the token expiry).
   SESSION_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+  // Set to true when the site is served over HTTPS (guest cart cookie gets `Secure`).
+  COOKIE_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
 });
 
 export type Env = z.infer<typeof envSchema>;

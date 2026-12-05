@@ -2,6 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { LogoutButton } from '@/components/LogoutButton'
+import { apiGet, type CartView } from '@/lib/api'
 import { getPayloadAndUser } from '@/lib/currentUser'
 import './styles.css'
 
@@ -15,8 +16,9 @@ export const metadata = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { user } = await getPayloadAndUser()
+  const [{ user }, cart] = await Promise.all([getPayloadAndUser(), apiGet<CartView>('/v1/cart')])
   const canManage = user?.role === 'admin' || user?.role === 'seller'
+  const cartCount = cart?.count ?? 0
 
   return (
     <html lang="ru">
@@ -27,8 +29,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               Маркетплейс
             </Link>
             <nav className="header__nav">
+              <Link href="/cart" className="cart-link">
+                Корзина{cartCount > 0 && <span className="cart-link__count">{cartCount}</span>}
+              </Link>
               {user ? (
                 <>
+                  <Link href="/orders">Мои заказы</Link>
+                  {canManage && <Link href="/seller/orders">Заказы покупателей</Link>}
                   {canManage && <Link href="/admin">Кабинет продавца</Link>}
                   <span className="muted">{user.name || user.email}</span>
                   <LogoutButton />

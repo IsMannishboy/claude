@@ -55,4 +55,7 @@ pnpm infra:down
 - Авторизация в api: `@Auth()` / `@Auth('seller')` + `@CurrentUser()` из `src/auth/auth.decorators.ts`. Вход/выход — только в web (Payload). Подробно — `docs/ARCHITECTURE.md`, раздел «Аутентификация».
 - Ключи Redis `session:<sid>` и `user-sessions:<id>` — общий контракт api (`src/auth/session-cache.ts`) и web (`src/lib/sessionCache.ts`); меняешь в одном месте — меняй в обоих.
 - `PAYLOAD_SECRET` у api и web обязан совпадать (в Docker берётся из корневого `.env`).
+- Остатки товаров меняет только Payload (`apps/web/src/endpoints/stock.ts`); api вызывает его через `StockClient`. Не писать в `payload.products` из api.
+- Статусы заказов: `NEXT` в `apps/api/src/orders/orders.service.ts` и `NEXT_STATUS` в `apps/web/src/lib/apiShared.ts` должны совпадать.
+- Страницы витрины ходят в api на сервере через `apiGet` (`src/lib/api.ts`, только server), браузерный код — через относительный `/v1/*`; общие типы — `src/lib/apiShared.ts`.
 - Новые переменные окружения — добавлять в `src/config/env.ts` (zod) и `.env.example`.

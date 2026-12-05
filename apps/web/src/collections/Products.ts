@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 
 import { adminOrOwner, hasRole, isAdminField, isAdminOrSeller } from '../access'
+import { stockEndpoints } from '../endpoints/stock'
 
 // Guests and buyers see only active products; sellers also see their own drafts; admins see all.
 const readProducts: Access = ({ req }) => {
@@ -19,6 +20,8 @@ export const Products: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'price', 'stock', 'category', 'seller', 'active'],
   },
+  // Internal: POST /api/products/stock/reserve|release, used by apps/api at checkout.
+  endpoints: stockEndpoints,
   access: {
     read: readProducts,
     create: isAdminOrSeller,

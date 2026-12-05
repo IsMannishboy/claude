@@ -28,8 +28,10 @@ RUN pnpm --filter web build
 # --- runtime: Next.js standalone output, no dev dependencies ---
 FROM node:22.23.5-alpine AS runner
 WORKDIR /app
+ARG API_INTERNAL_URL=http://api:4000
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    API_INTERNAL_URL=$API_INTERNAL_URL \
     HOSTNAME=0.0.0.0 \
     PORT=3000 \
     MEDIA_DIR=/data/media
