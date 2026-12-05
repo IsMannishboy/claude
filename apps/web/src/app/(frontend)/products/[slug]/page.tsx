@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { AddToCart } from '@/components/AddToCart'
 import { asDoc, getProductBySlug, productImages, sellerName } from '@/lib/catalog'
 import { getPayloadAndUser } from '@/lib/currentUser'
 import { formatPrice } from '@/lib/money'
@@ -68,10 +69,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             {inStock ? `В наличии: ${product.stock} шт.` : 'Нет в наличии'}
           </p>
           {seller && <p className="muted">Продавец: {seller}</p>}
-          {/* Cart arrives in the next task. */}
-          <button className="button" disabled title="Корзина появится в следующей версии">
-            В корзину
-          </button>
+          <AddToCart productId={product.id} stock={product.stock} />
           {product.description && (
             <div className="product__description">
               <RichText data={product.description} />

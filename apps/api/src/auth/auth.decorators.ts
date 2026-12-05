@@ -9,6 +9,7 @@ import {
 import { ROLES_KEY } from './auth.constants.js';
 import { AuthGuard } from './auth.guard.js';
 import type { AuthUser, Role } from './auth.types.js';
+import { OptionalAuthGuard } from './optional-auth.guard.js';
 
 /**
  * Require a logged-in user; optionally restrict to roles.
@@ -18,8 +19,11 @@ import type { AuthUser, Role } from './auth.types.js';
 export const Auth = (...roles: Role[]) =>
   applyDecorators(SetMetadata(ROLES_KEY, roles), UseGuards(AuthGuard));
 
-/** The user resolved by AuthGuard. */
+/** Guests allowed; @CurrentUser() is null for them. */
+export const MaybeAuth = () => UseGuards(OptionalAuthGuard);
+
+/** The user resolved by AuthGuard / OptionalAuthGuard (null for guests). */
 export const CurrentUser = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext): AuthUser =>
-    ctx.switchToHttp().getRequest<{ user: AuthUser }>().user,
+  (_: unknown, ctx: ExecutionContext): AuthUser | null =>
+    ctx.switchToHttp().getRequest<{ user?: AuthUser }>().user ?? null,
 );

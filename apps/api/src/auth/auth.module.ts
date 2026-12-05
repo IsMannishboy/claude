@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 
 import { AuthController } from './auth.controller.js';
 import { AuthGuard } from './auth.guard.js';
+import { OptionalAuthGuard } from './optional-auth.guard.js';
 import { PayloadTokenService } from './payload-token.service.js';
 import { PayloadUsersClient } from './payload-users.client.js';
 import { SessionService } from './session.service.js';
@@ -15,11 +16,12 @@ import { SessionService } from './session.service.js';
 @Module({
   controllers: [AuthController],
   providers: [
+    OptionalAuthGuard,
     PayloadTokenService,
     PayloadUsersClient,
     SessionService,
     AuthGuard,
   ],
-  exports: [SessionService, AuthGuard],
+  exports: [SessionService, AuthGuard, OptionalAuthGuard],
 })
 export class AuthModule {}

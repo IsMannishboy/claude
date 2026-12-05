@@ -33,6 +33,7 @@
     "payload": "3.94.2",
     "react": "19.2.9",
     "react-dom": "19.2.9",
+    "server-only": "^0.0.1",
     "sharp": "0.35.4"
   },
   "devDependencies": {

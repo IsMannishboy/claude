@@ -21,6 +21,7 @@ services:
       DATABASE_URL: *db-url
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET in .env (openssl rand -hex 32)}
       REDIS_URL: redis://redis:6379 # invalidates api's session cache on logout / user change
+      API_INTERNAL_URL: http://api:4000 # server-side calls from pages to api (cart, orders)
     ports:
       - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-3000}:3000"
     volumes:

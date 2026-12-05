@@ -4,6 +4,8 @@
 
 - Все маршруты под префиксом `/v1`
 - `GET /v1/health` — 200, если отвечают Postgres и Redis, иначе 503
+- Корзина: `GET /v1/cart`, `POST /v1/cart/items {productId, quantity}`, `PUT|DELETE /v1/cart/items/:productId`, `DELETE /v1/cart` (гости — по cookie `cart_id`)
+- Заказы: `POST /v1/orders` (оформление), `GET /v1/orders`, `GET /v1/orders/:id`, `POST /v1/orders/:id/cancel`, `PATCH /v1/orders/:id/status`, `GET /v1/seller/orders?status=`
 - БД: Drizzle ORM, свои таблицы только в схеме `app` (схему `payload` не трогаем)
 - Redis: ioredis, кэш сессий Payload (`session:<sid>`)
 - Авторизация: тот же вход, что в web (cookie `payload-token`); `GET /v1/auth/me`; `@Auth()`, `@Auth('seller')`, `@CurrentUser()`
