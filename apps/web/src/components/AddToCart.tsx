@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { MAX_QUANTITY_PER_LINE } from '@marketplace/contracts'
+
 import { apiError } from '@/lib/apiShared'
 
 export function AddToCart({ productId, stock }: { productId: number; stock: number }) {
@@ -40,9 +42,9 @@ export function AddToCart({ productId, stock }: { productId: number; stock: numb
         <input
           type="number"
           min={1}
-          max={Math.min(stock, 99)}
+          max={Math.min(stock, MAX_QUANTITY_PER_LINE)}
           value={qty}
-          onChange={(e) => setQty(Math.max(1, Math.min(Number(e.target.value) || 1, stock, 99)))}
+          onChange={(e) => setQty(Math.max(1, Math.min(Number(e.target.value) || 1, stock, MAX_QUANTITY_PER_LINE)))}
           aria-label="Количество"
           className="qty-input"
         />

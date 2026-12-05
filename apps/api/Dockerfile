@@ -10,8 +10,11 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY apps/api/package.json apps/api/
+# Shared contracts (small, built by its "prepare" script during install).
+COPY packages/contracts packages/contracts
+# "api..." = api plus the workspace packages it depends on.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store,sharing=locked \
-    pnpm install --frozen-lockfile --filter api
+    pnpm install --frozen-lockfile --filter "api..."
 
 # --- build + self-contained production bundle (dist, drizzle, prod node_modules) ---
 FROM deps AS build

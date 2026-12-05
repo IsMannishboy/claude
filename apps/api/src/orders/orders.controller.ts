@@ -8,25 +8,17 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { z } from 'zod';
+import {
+  checkoutSchema,
+  isOrderStatus,
+  orderStatusChangeSchema,
+} from '@marketplace/contracts';
+import type { z } from 'zod';
 
 import { Auth, CurrentUser } from '../auth/auth.decorators.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import { ZodBody } from '../common/zod-body.pipe.js';
-import { orderStatus } from '../database/schema/index.js';
 import { OrdersService } from './orders.service.js';
-
-const checkoutSchema = z.object({
-  contactName: z.string().trim().min(1, 'Укажите имя').max(100),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[\d\s()-]{5,25}$/, 'Неверный формат телефона'),
-  address: z.string().trim().min(5, 'Укажите адрес доставки').max(500),
-  comment: z.string().trim().max(1000).optional().nullable(),
-});
-
-const statusSchema = z.object({ status: z.enum(orderStatus.enumValues) });
 
 @Controller('orders')
 export class OrdersController {
@@ -74,7 +66,8 @@ export class OrdersController {
   setStatus(
     @CurrentUser() user: AuthUser | null,
     @Param('id', ParseIntPipe) id: number,
-    @Body(new ZodBody(statusSchema)) body: z.infer<typeof statusSchema>,
+    @Body(new ZodBody(orderStatusChangeSchema))
+    body: z.infer<typeof orderStatusChangeSchema>,
   ) {
     return this.orders.changeStatus(id, user!, body.status);
   }
@@ -88,13 +81,9 @@ export class SellerOrdersController {
   @Get()
   @Auth('seller', 'admin')
   list(@CurrentUser() user: AuthUser | null, @Query('status') status?: string) {
-    const parsed = z
-      .enum(orderStatus.enumValues)
-      .optional()
-      .safeParse(status || undefined);
     return this.orders.listForSeller(
       user!,
-      parsed.success ? parsed.data : undefined,
+      isOrderStatus(status) ? status : undefined,
     );
   }
 }

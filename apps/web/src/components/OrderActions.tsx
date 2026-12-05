@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { BUYER_CANCELLABLE } from '@marketplace/contracts'
+
 import { apiError, NEXT_STATUS, STATUS_LABEL, type OrderStatus } from '@/lib/apiShared'
 
 /** Buyer: "cancel" while new. Seller/admin: move to any allowed next status. */
@@ -12,7 +14,7 @@ export function OrderActions({ id, status, as }: { id: number; status: OrderStat
   const [error, setError] = useState<string | null>(null)
 
   const next: OrderStatus[] =
-    as === 'seller' ? NEXT_STATUS[status] : status === 'new' ? ['cancelled'] : []
+    as === 'seller' ? [...NEXT_STATUS[status]] : BUYER_CANCELLABLE.includes(status) ? ['cancelled'] : []
   if (next.length === 0) return null
 
   async function go(to: OrderStatus) {

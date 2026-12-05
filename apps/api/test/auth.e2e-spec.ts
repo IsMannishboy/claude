@@ -10,7 +10,7 @@ import { AppModule } from '../src/app.module.js';
 import { Auth, CurrentUser } from '../src/auth/auth.decorators.js';
 import type { AuthUser } from '../src/auth/auth.types.js';
 import { PayloadUsersClient } from '../src/auth/payload-users.client.js';
-import { sessionKey, userSessionsKey } from '../src/auth/session-cache.js';
+import { sessionKey, userSessionsKey } from '@marketplace/contracts';
 import { REDIS } from '../src/redis/redis.constants.js';
 
 // Requires local Redis + Postgres: `pnpm infra:up` from the repo root.

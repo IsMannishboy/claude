@@ -37,6 +37,7 @@
 ```
 apps/web/          Next.js + Payload 3
 apps/api/          NestJS
+packages/contracts/ общие типы, статусы, zod-схемы, ключи (web + api)
 infra/postgres/    init-скрипты БД (создание схем)
 docker-compose.yml postgres, redis, web, api
 docs/              документация
