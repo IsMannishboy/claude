@@ -6,3 +6,5 @@ allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: true
+  # Optional native watcher used by the Nest CLI; ships prebuilt binaries.
+  "@parcel/watcher": false
