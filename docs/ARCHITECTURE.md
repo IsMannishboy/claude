@@ -27,8 +27,8 @@
 
 | Сервис | Путь | Отвечает за | Данные |
 |---|---|---|---|
-| **web** (`apps/web`) | `/`, `/admin`, `/api` (публичный) | Витрина (каталог, товар, корзина, оформление), админка Payload, REST Payload | схема `payload`: users (роли buyer/seller/admin), categories, products, media |
-| **api** (`apps/api`) | `/v1/*` (только через web, наружу не открыт) | Вход/выход с сессией в Redis (учётные данные проверяются через Payload), корзина, заказы | схема `app`: carts, cart_items, orders, order_items (цена фиксируется на момент заказа) |
+| **web** (`apps/web`, Next.js + Payload 3) | `/`, `/admin`, `/api` (публичный) | Витрина (каталог, товар, корзина, оформление), админка Payload, REST Payload | схема `payload`: users (роли buyer/seller/admin), categories, products, media |
+| **api** (`apps/api`, NestJS 12 + Drizzle) | `/v1/*` (только через web, наружу не открыт) | Вход/выход с сессией в Redis (учётные данные проверяются через Payload), корзина, заказы | схема `app`: carts, cart_items, orders, order_items (цена фиксируется на момент заказа) |
 | **postgres** | — | Основное хранилище, одна БД, у каждого сервиса своя схема | без бэкапов (пока) |
 | **redis** | — | Только сессии | — |
 
