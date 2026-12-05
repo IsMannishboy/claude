@@ -72,3 +72,19 @@ docker compose up -d --build
 ```
 Порядок старта: postgres, redis → api (миграции `app`) → web (миграции `payload`). Все сервисы с healthcheck и `restart: unless-stopped`.
 Чтобы web был доступен только из VPN, задайте `WEB_BIND` = IP VPN-интерфейса ноутбука.
+
+## Аутентификация (вариант A: один вход через Payload)
+
+```
+Браузер ──cookie payload-token──► web ──/v1/*──► api
+                                                  │ 1. проверка подписи и срока JWT локально (HS256, ключ из PAYLOAD_SECRET)
+                                                  │ 2. Redis: session:<sid> → пользователь
+                                                  │ 3. промах → web /api/users/me → в Redis (TTL ≤ 5 мин, ≤ срока токена)
+web: выход / изменение / удаление пользователя ──► удаляет user-sessions:<id> и все session:<sid> из Redis
+```
+
+- **Вход, выход, регистрация, сброс пароля** — только в web (Payload): `/api/users/login`, `/api/users/logout`, …
+- **Источник истины** — сессии Payload (`payload.users_sessions`). Redis в api — кэш сессий: ускоряет проверку и не требует похода в web на каждый запрос.
+- После выхода токен перестаёт работать в api **сразу** (кэш сбрасывается хуком `afterLogout`); смена роли применяется сразу (`afterChange`).
+- Если Redis недоступен, api проверяет каждую сессию через web — медленнее, но работает.
+- В api: `@Auth()` — нужен вход (401), `@Auth('seller', 'admin')` — нужна роль (403), `@CurrentUser()` — текущий пользователь. `GET /v1/auth/me` — кто я.
