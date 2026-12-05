@@ -28,11 +28,11 @@ export const Products: CollectionConfig = {
   hooks: {
     // beforeValidate (not beforeChange) so the value exists before `required` is checked.
     beforeValidate: [
-      // Sellers always own what they create; only admins may assign another seller.
+      // Sellers always own what they create; admins default to themselves unless they pick a seller.
       ({ data, operation, req }) => {
         if (!data) return data
-        if (operation === 'create' && req.user && !hasRole(req.user, 'admin')) {
-          data.seller = req.user.id
+        if (operation === 'create' && req.user) {
+          if (!hasRole(req.user, 'admin') || !data.seller) data.seller = req.user.id
         }
         return data
       },

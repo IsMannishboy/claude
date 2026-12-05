@@ -11,6 +11,10 @@ const dirname = path.dirname(__filename)
 const apiInternalUrl = process.env.API_INTERNAL_URL || 'http://localhost:4000'
 
 const nextConfig: NextConfig = {
+  // Self-contained server bundle for the Docker image (apps/web/Dockerfile).
+  output: 'standalone',
+  // Monorepo root, so dependencies hoisted by pnpm are traced into the bundle.
+  outputFileTracingRoot: path.resolve(dirname, '../..'),
   async rewrites() {
     return [{ source: '/v1/:path*', destination: `${apiInternalUrl}/v1/:path*` }]
   },
