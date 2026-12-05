@@ -1,5 +1,5 @@
-# Request flow: browser -> nginx -> web (Next.js + Payload 3) / api (NestJS) -> postgres / redis
-# Task 1: infrastructure only. web, api and nginx services are added in later tasks.
+# Request flow: browser -> provider proxy -> web (Next.js + Payload 3) --/v1/*--> api (NestJS) -> postgres / redis
+# Infrastructure only for now. web and api services are added in later tasks.
 name: marketplace
 
 services:

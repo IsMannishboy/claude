@@ -5,7 +5,7 @@
 ## Зафиксированные решения (не менять без согласования)
 - Монорепо на pnpm workspaces: `apps/web` (Next.js + Payload 3), `apps/api` (NestJS).
 - PostgreSQL — одна БД, схемы `payload` (web) и `app` (api). Redis — только сессии.
-- nginx — единая точка входа: `/`, `/admin`, `/api` → web; `/v1/*` → api.
+- nginx НЕ используем: HTTPS, балансировку и рестарт даёт хостинг-провайдер. Наружу открыт только web; `/v1/*` проксируется в api через rewrites в `next.config`. api — внутренний сервис без публичного порта.
 - Запуск через Docker Compose. Node 22, TypeScript.
 - MVP: каталог, пользователи и роли (buyer/seller/admin), корзина и заказы. Оплата — не в MVP. Бэкапов пока нет.
 
