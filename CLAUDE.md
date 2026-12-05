@@ -51,4 +51,7 @@ pnpm infra:down
 - ESM: относительные импорты с расширением `.js` (`./foo.js`).
 - БД — Drizzle, таблицы только в схеме `app` (`src/database/schema/`). После изменения схемы: `pnpm --filter api db:generate --name <name>`; миграции применяются при старте.
 - В схему `payload` из api не писать: данные Payload — через его API.
+- Авторизация в api: `@Auth()` / `@Auth('seller')` + `@CurrentUser()` из `src/auth/auth.decorators.ts`. Вход/выход — только в web (Payload). Подробно — `docs/ARCHITECTURE.md`, раздел «Аутентификация».
+- Ключи Redis `session:<sid>` и `user-sessions:<id>` — общий контракт api (`src/auth/session-cache.ts`) и web (`src/lib/sessionCache.ts`); меняешь в одном месте — меняй в обоих.
+- `PAYLOAD_SECRET` у api и web обязан совпадать (в Docker берётся из корневого `.env`).
 - Новые переменные окружения — добавлять в `src/config/env.ts` (zod) и `.env.example`.
