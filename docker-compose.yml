@@ -1,8 +1,62 @@
-# Request flow: browser -> provider proxy -> web (Next.js + Payload 3) --/v1/*--> api (NestJS) -> postgres / redis
-# Infrastructure only for now. web and api services are added in later tasks.
+# Whole stack on one machine (the laptop), reachable over VPN.
+# Request flow: device in VPN -> laptop:3000 -> web (Next.js + Payload 3) --/v1/*--> api (NestJS) -> postgres / redis
+#
+#   docker compose up -d --build     # build and start everything
+#   docker compose ps                # status / health
+#   docker compose logs -f web api   # logs
+#
+# Only web is published to the network. api, postgres and redis live on the internal
+# compose network; postgres/redis are additionally bound to 127.0.0.1 for local dev tools.
 name: marketplace
 
+x-db-url: &db-url postgres://${POSTGRES_USER:-marketplace}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-marketplace}
+
 services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *db-url
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET in .env (openssl rand -hex 32)}
+    ports:
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-3000}:3000"
+    volumes:
+      - media:/data/media # uploaded product images
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *db-url
+      REDIS_URL: redis://redis:6379
+    # no "ports": reachable only from web over the internal network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -11,7 +65,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
       POSTGRES_DB: ${POSTGRES_DB:-marketplace}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432" # local dev tools only
     volumes:
       - pgdata:/var/lib/postgresql/data # no backups yet
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-schemas.sql:ro
@@ -26,7 +80,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379" # local dev tools only
     volumes:
       - redisdata:/data
     healthcheck:
@@ -38,3 +92,4 @@ services:
 volumes:
   pgdata:
   redisdata:
+  media:

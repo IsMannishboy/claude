@@ -5,7 +5,7 @@
 ## Зафиксированные решения (не менять без согласования)
 - Монорепо на pnpm workspaces: `apps/web` (Next.js + Payload 3), `apps/api` (NestJS).
 - PostgreSQL — одна БД, схемы `payload` (web) и `app` (api). Redis — только сессии.
-- nginx НЕ используем: HTTPS, балансировку и рестарт даёт хостинг-провайдер. Наружу открыт только web; `/v1/*` проксируется в api через rewrites в `next.config`. api — внутренний сервис без публичного порта.
+- Хостинг: весь стек в Docker Compose на ноутбуке владельца, доступ через VPN. Без nginx: наружу открыт только web (порт 3000), `/v1/*` проксируется в api через rewrites в `next.config`; api, postgres, redis — во внутренней сети compose. Перезапуск — `restart: unless-stopped`, Docker стартует вместе с системой.
 - Запуск через Docker Compose. Node 22, TypeScript.
 - MVP: каталог, пользователи и роли (buyer/seller/admin), корзина и заказы. Оплата — не в MVP. Бэкапов пока нет.
 
@@ -22,7 +22,15 @@
 ## Перед PR
 - Проверь, что изменения реально работают (запусти, что можно запустить), и напиши в PR, как проверял.
 
-## Локальный запуск
+## Весь стек в Docker (как в «продакшене» на ноутбуке)
+```
+cp .env.example .env               # PAYLOAD_SECRET обязателен
+docker compose up -d --build       # web :3000, остальное — во внутренней сети
+docker compose ps                  # все должны быть healthy
+```
+Dockerfile'ы собираются из корня репо (контекст `.`). Изменил зависимости — проверь `docker compose build`.
+
+## Локальный запуск (разработка)
 ```
 cp .env.example .env
 pnpm infra:up                     # postgres (localhost:5433) + redis (localhost:6380)

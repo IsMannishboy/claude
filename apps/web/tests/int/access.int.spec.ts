@@ -1,4 +1,7 @@
+// @vitest-environment node
+// (jsdom breaks binary file-type detection used by Payload uploads)
 import { getPayload, type Payload } from 'payload'
+import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import config from '@/payload.config'
@@ -80,6 +83,39 @@ describe('access control', () => {
     })
     const sellerId = typeof p.seller === 'object' ? p.seller.id : p.seller
     expect(sellerId).toBe(sellerB.id)
+  })
+
+  it('an admin owns a product they create unless they pick a seller', async () => {
+    const own = await payload.create({
+      collection: 'products',
+      data: { title: 'Admin', slug: `admin-${tag}`, price: 100, stock: 1 } as never,
+      ...as(admin),
+    })
+    const picked = await payload.create({
+      collection: 'products',
+      data: { title: 'For A', slug: `for-a-${tag}`, price: 100, stock: 1, seller: sellerA.id },
+      ...as(admin),
+    })
+    const idOf = (v: Product['seller']) => (typeof v === 'object' ? v.id : v)
+    expect(idOf(own.seller)).toBe(admin.id)
+    expect(idOf(picked.seller)).toBe(sellerA.id)
+  })
+
+  it('an admin can upload media without choosing an owner', async () => {
+    const png = await sharp({
+      create: { width: 4, height: 4, channels: 3, background: '#f00' },
+    })
+      .png()
+      .toBuffer()
+    const media = await payload.create({
+      collection: 'media',
+      data: { alt: tag } as never,
+      file: { data: png, mimetype: 'image/png', name: `${tag}.png`, size: png.length },
+      ...as(admin),
+    })
+    const ownerId = typeof media.owner === 'object' ? media.owner.id : media.owner
+    expect(ownerId).toBe(admin.id)
+    await payload.delete({ collection: 'media', id: media.id })
   })
 
   it("a seller cannot edit or delete another seller's product", async () => {
