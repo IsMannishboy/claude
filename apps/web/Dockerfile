@@ -10,8 +10,11 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY apps/api/package.json apps/api/
+# Shared contracts (small, built by its "prepare" script during install).
+COPY packages/contracts packages/contracts
+# "web..." = web plus the workspace packages it depends on.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store,sharing=locked \
-    pnpm install --frozen-lockfile --filter web
+    pnpm install --frozen-lockfile --filter "web..."
 
 # --- build ---
 FROM deps AS build

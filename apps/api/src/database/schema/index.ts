@@ -1,3 +1,4 @@
+import { ORDER_STATUSES, type OrderStatus } from '@marketplace/contracts';
 import { sql } from 'drizzle-orm';
 import {
   check,
@@ -60,14 +61,9 @@ export const cartItems = appSchema.table(
   ],
 );
 
-export const orderStatus = appSchema.enum('order_status', [
-  'new',
-  'confirmed',
-  'shipped',
-  'delivered',
-  'cancelled',
-]);
-export type OrderStatus = (typeof orderStatus.enumValues)[number];
+// Values come from the shared contract; changing them requires a migration.
+export const orderStatus = appSchema.enum('order_status', ORDER_STATUSES);
+export type { OrderStatus };
 
 /** One order per seller: a checkout with items from 2 sellers creates 2 orders. */
 export const orders = appSchema.table(

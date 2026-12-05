@@ -1,19 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { ProductInfo } from '@marketplace/contracts';
 
 import type { Env } from '../config/env.js';
 
-/** What api needs to know about a product (read from Payload, public data only). */
-export interface ProductInfo {
-  id: number;
-  title: string;
-  slug: string;
-  /** kopecks */
-  price: number;
-  stock: number;
-  sellerId: number;
-  imageUrl: string | null;
-}
+export type { ProductInfo };
 
 type PayloadMedia = {
   url?: string | null;

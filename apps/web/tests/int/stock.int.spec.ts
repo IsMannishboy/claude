@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { internalToken } from '@marketplace/contracts/server'
 import { getPayload, type Payload, type PayloadRequest } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { stockEndpoints } from '@/endpoints/stock'
-import { internalToken } from '@/lib/internalAuth'
 import config from '@/payload.config'
 import type { Product, User } from '@/payload-types'
 

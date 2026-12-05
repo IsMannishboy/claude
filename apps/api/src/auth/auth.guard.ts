@@ -6,14 +6,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { PAYLOAD_COOKIE } from '@marketplace/contracts';
 import type { Request } from 'express';
 
 import type { AuthUser, Role } from './auth.types.js';
 import { ROLES_KEY } from './auth.constants.js';
 import { SessionService } from './session.service.js';
-
-/** Payload's auth cookie (cookiePrefix "payload"). */
-export const PAYLOAD_COOKIE = 'payload-token';
 
 export type AuthedRequest = Request & { user?: AuthUser };
 

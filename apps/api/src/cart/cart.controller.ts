@@ -13,26 +13,20 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
-import { z } from 'zod';
+import {
+  addToCartSchema,
+  CART_COOKIE,
+  GUEST_CART_TTL_DAYS,
+  setCartQuantitySchema,
+  type CartView,
+} from '@marketplace/contracts';
+import type { z } from 'zod';
 
 import { CurrentUser, MaybeAuth } from '../auth/auth.decorators.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import { ZodBody } from '../common/zod-body.pipe.js';
 import type { Env } from '../config/env.js';
-import {
-  CartService,
-  MAX_QUANTITY_PER_LINE,
-  type CartView,
-} from './cart.service.js';
-
-export const CART_COOKIE = 'cart_id';
-
-const qty = z.number().int().min(0).max(MAX_QUANTITY_PER_LINE);
-const addSchema = z.object({
-  productId: z.number().int().positive(),
-  quantity: qty.min(1).default(1),
-});
-const setSchema = z.object({ quantity: qty });
+import { CartService } from './cart.service.js';
 
 function readCookie(req: Request, name: string): string | null {
   for (const part of (req.headers.cookie ?? '').split(';')) {
@@ -75,7 +69,7 @@ export class CartController {
     @CurrentUser() user: AuthUser | null,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-    @Body(new ZodBody(addSchema)) body: z.infer<typeof addSchema>,
+    @Body(new ZodBody(addToCartSchema)) body: z.infer<typeof addToCartSchema>,
   ): Promise<CartView> {
     const cartId = (await this.resolve(user, req, res, true))!;
     await this.cart.add(cartId, body.productId, body.quantity);
@@ -88,7 +82,8 @@ export class CartController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
     @Param('productId', ParseIntPipe) productId: number,
-    @Body(new ZodBody(setSchema)) body: z.infer<typeof setSchema>,
+    @Body(new ZodBody(setCartQuantitySchema))
+    body: z.infer<typeof setCartQuantitySchema>,
   ): Promise<CartView> {
     const cartId = (await this.resolve(user, req, res, true))!;
     await this.cart.set(cartId, productId, body.quantity);
@@ -138,7 +133,7 @@ export class CartController {
     if (resolved.newGuestCartId) {
       res.cookie(CART_COOKIE, resolved.newGuestCartId, {
         ...cookie,
-        maxAge: 30 * 86_400_000,
+        maxAge: GUEST_CART_TTL_DAYS * 86_400_000,
       });
     }
     if (resolved.clearGuestCookie) res.clearCookie(CART_COOKIE, cookie);

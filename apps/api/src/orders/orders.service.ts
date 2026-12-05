@@ -7,6 +7,13 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import {
+  BUYER_CANCELLABLE,
+  canTransition,
+  type Contact,
+  type Order,
+  type OrderStatus,
+} from '@marketplace/contracts';
 import { and, desc, eq, inArray, type SQL } from 'drizzle-orm';
 
 import type { AuthUser } from '../auth/auth.types.js';
@@ -19,34 +26,13 @@ import {
 } from '../catalog/stock.client.js';
 import { DRIZZLE } from '../database/database.constants.js';
 import type { Database } from '../database/database.module.js';
-import {
-  cartItems,
-  orderItems,
-  orders,
-  type OrderStatus,
-} from '../database/schema/index.js';
-
-export interface Contact {
-  contactName: string;
-  phone: string;
-  address: string;
-  comment?: string | null;
-}
+import { cartItems, orderItems, orders } from '../database/schema/index.js';
 
 type OrderRow = typeof orders.$inferSelect;
-type ItemRow = typeof orderItems.$inferSelect;
-export type OrderView = OrderRow & { items: Omit<ItemRow, 'orderId'>[] };
-
-/**
- * Status machine. Forward moves are made by the seller (or admin);
- * cancelling returns the stock to Payload.
- */
-const NEXT: Record<OrderStatus, OrderStatus[]> = {
-  new: ['confirmed', 'cancelled'],
-  confirmed: ['shipped', 'cancelled'],
-  shipped: ['delivered'],
-  delivered: [],
-  cancelled: [],
+/** Contract Order, with Date objects until Nest serialises them to ISO strings. */
+export type OrderView = Omit<Order, 'createdAt' | 'updatedAt'> & {
+  createdAt: Date;
+  updatedAt: Date;
 };
 
 @Injectable()
@@ -240,7 +226,7 @@ export class OrdersService {
         if (order.buyerId !== user.id || status !== 'cancelled') {
           throw new ForbiddenException();
         }
-        if (order.status !== 'new') {
+        if (!BUYER_CANCELLABLE.includes(order.status)) {
           throw new ConflictException({
             error: 'too_late_to_cancel',
             message:
@@ -249,7 +235,7 @@ export class OrdersService {
         }
       }
 
-      if (!NEXT[order.status].includes(status)) {
+      if (!canTransition(order.status, status)) {
         throw new ConflictException({
           error: 'invalid_transition',
           message: `Нельзя перевести заказ из «${order.status}» в «${status}»`,
