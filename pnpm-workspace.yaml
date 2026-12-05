@@ -1,2 +1,8 @@
 packages:
   - "apps/*"
+
+# Packages allowed to run install scripts (native binaries).
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true

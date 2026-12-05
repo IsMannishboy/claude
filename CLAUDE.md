@@ -25,6 +25,14 @@
 ## Локальный запуск
 ```
 cp .env.example .env
-pnpm infra:up      # postgres (localhost:5433) + redis (localhost:6380)
+pnpm infra:up                     # postgres (localhost:5433) + redis (localhost:6380)
+cp apps/web/.env.example apps/web/.env   # задать PAYLOAD_SECRET
+pnpm --filter web migrate
+pnpm dev:web                      # http://localhost:3000, админка /admin
 pnpm infra:down
 ```
+
+## Payload
+- Схема БД меняется только миграциями: после правки коллекций `pnpm --filter web migrate:create <name>`, затем `pnpm --filter web generate:types`. Auto-push выключен.
+- Права доступа — в `apps/web/src/access`, тесты на них — `apps/web/tests/int/access.int.spec.ts`. Меняешь права — обнови тесты.
+- Деньги — целые числа в копейках.
