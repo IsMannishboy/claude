@@ -7,7 +7,7 @@ import { REDIS } from '../redis/redis.constants.js';
 import type { AuthUser } from './auth.types.js';
 import { PayloadTokenService } from './payload-token.service.js';
 import { PayloadUsersClient } from './payload-users.client.js';
-import { sessionKey, userSessionsKey } from './session-cache.js';
+import { sessionKey, userSessionsKey } from '@marketplace/contracts';
 
 /**
  * Resolves a Payload token to a user:

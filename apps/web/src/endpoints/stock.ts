@@ -1,7 +1,6 @@
+import { INTERNAL_TOKEN_HEADER, verifyInternalToken } from '@marketplace/contracts/server'
 import { sql } from '@payloadcms/db-postgres'
 import type { Endpoint, PayloadRequest } from 'payload'
-
-import { isInternalRequest } from '../lib/internalAuth'
 
 type Line = { productId: number; quantity: number }
 
@@ -44,7 +43,7 @@ class OutOfStock extends Error {
 const json = (body: unknown, status = 200) => Response.json(body, { status })
 
 async function readLines(req: PayloadRequest): Promise<Line[] | Response> {
-  if (!isInternalRequest(req.headers)) return json({ error: 'forbidden' }, 403)
+  if (!verifyInternalToken(process.env.PAYLOAD_SECRET, req.headers.get(INTERNAL_TOKEN_HEADER))) return json({ error: 'forbidden' }, 403)
   const body = req.json ? await req.json().catch(() => null) : null
   return parseLines(body) ?? json({ error: 'invalid items' }, 400)
 }

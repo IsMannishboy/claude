@@ -1,16 +1,13 @@
 import { Redis } from 'ioredis'
 
+import { sessionKey, userSessionsKey } from '@marketplace/contracts'
+
 /**
- * Shared contract with apps/api (src/auth/session-cache.ts):
- *   session:<sid>             -> JSON of the authenticated user (TTL)
- *   user-sessions:<userId>    -> SET of sids cached for that user
- *
- * apps/api fills the cache; web only invalidates it when a user logs out,
- * changes (role, password, email) or is deleted, so api never serves stale sessions.
+ * apps/api caches Payload sessions in Redis (keys: @marketplace/contracts sessions.ts).
+ * web only invalidates them when a user logs out, changes (role, password, email)
+ * or is deleted, so api never serves stale sessions.
  * Payload's own users_sessions table stays the source of truth.
  */
-export const sessionKey = (sid: string) => `session:${sid}`
-export const userSessionsKey = (userId: number | string) => `user-sessions:${userId}`
 
 let client: Redis | null | undefined
 

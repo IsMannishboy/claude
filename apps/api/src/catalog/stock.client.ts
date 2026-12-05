@@ -1,7 +1,10 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { internalToken } from '../common/internal-token.js';
+import {
+  INTERNAL_TOKEN_HEADER,
+  internalToken,
+} from '@marketplace/contracts/server';
 import type { Env } from '../config/env.js';
 
 export interface StockLine {
@@ -59,7 +62,7 @@ export class StockClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Internal-Token': this.token,
+        [INTERNAL_TOKEN_HEADER]: this.token,
       },
       body: JSON.stringify({ items }),
       signal: AbortSignal.timeout(5000),

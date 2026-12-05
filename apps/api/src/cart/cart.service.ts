@@ -7,36 +7,21 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
+import {
+  GUEST_CART_TTL_DAYS,
+  MAX_QUANTITY_PER_LINE,
+  type CartLine,
+  type CartView,
+} from '@marketplace/contracts';
 import { and, eq, isNull, lt, sql } from 'drizzle-orm';
 
-import { CatalogClient, type ProductInfo } from '../catalog/catalog.client.js';
+import { CatalogClient } from '../catalog/catalog.client.js';
 import { DRIZZLE } from '../database/database.constants.js';
 import type { Database } from '../database/database.module.js';
 import { cartItems, carts } from '../database/schema/index.js';
 
-export const MAX_QUANTITY_PER_LINE = 99;
-const GUEST_CART_TTL_DAYS = 30;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export interface CartLine {
-  productId: number;
-  quantity: number;
-  /** null when the product was deleted or deactivated */
-  product: ProductInfo | null;
-  /** false: cannot be ordered as is (gone, or not enough stock) */
-  available: boolean;
-  /** kopecks; 0 for unavailable lines */
-  lineTotal: number;
-}
-
-export interface CartView {
-  items: CartLine[];
-  /** number of units across available lines */
-  count: number;
-  /** kopecks, available lines only */
-  total: number;
-}
 
 /** Who is asking: a user, a guest with a cart cookie, or a fresh guest. */
 export interface CartOwner {

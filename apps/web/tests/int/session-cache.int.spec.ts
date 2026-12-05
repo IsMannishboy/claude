@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { sessionKey, userSessionsKey } from '@marketplace/contracts'
 import { Redis } from 'ioredis'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { sessionKey, userSessionsKey } from '@/lib/sessionCache'
 import config from '@/payload.config'
 
 // Needs Postgres + Redis (pnpm infra:up) and REDIS_URL in apps/web/.env.

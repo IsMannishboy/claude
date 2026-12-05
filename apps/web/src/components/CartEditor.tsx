@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { MAX_QUANTITY_PER_LINE } from '@marketplace/contracts'
+
 import { apiError, type CartView } from '@/lib/apiShared'
 import { formatPrice } from '@/lib/money'
 
@@ -74,7 +76,7 @@ export function CartEditor({ initial, loggedIn }: { initial: CartView; loggedIn:
                     <span>{line.quantity}</span>
                     <button
                       className="qty-btn"
-                      disabled={busy || line.quantity >= Math.min(p.stock, 99)}
+                      disabled={busy || line.quantity >= Math.min(p.stock, MAX_QUANTITY_PER_LINE)}
                       onClick={() => setQty(line.productId, line.quantity + 1)}
                       aria-label="Больше"
                     >

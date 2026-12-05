@@ -1,8 +1,9 @@
+import { isOrderStatus, ORDER_STATUSES } from '@marketplace/contracts'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { OrderCard } from '@/components/OrderCard'
-import { apiGet, STATUS_LABEL, type Order, type OrderStatus } from '@/lib/api'
+import { apiGet, STATUS_LABEL, type Order } from '@/lib/api'
 import { getPayloadAndUser } from '@/lib/currentUser'
 
 export const metadata = { title: 'Заказы покупателей' }
@@ -15,7 +16,7 @@ export default async function SellerOrdersPage({ searchParams }: { searchParams:
   if (user.role !== 'seller' && user.role !== 'admin') redirect('/')
 
   const { status } = await searchParams
-  const filter = status && status in STATUS_LABEL ? (status as OrderStatus) : undefined
+  const filter = isOrderStatus(status) ? status : undefined
   const orders = await apiGet<Order[]>(`/v1/seller/orders${filter ? `?status=${filter}` : ''}`)
 
   return (
@@ -25,7 +26,7 @@ export default async function SellerOrdersPage({ searchParams }: { searchParams:
         <Link href="/seller/orders" className={!filter ? 'active' : undefined}>
           Все
         </Link>
-        {(Object.keys(STATUS_LABEL) as OrderStatus[]).map((s) => (
+        {ORDER_STATUSES.map((s) => (
           <Link key={s} href={`/seller/orders?status=${s}`} className={filter === s ? 'active' : undefined}>
             {STATUS_LABEL[s]}
           </Link>

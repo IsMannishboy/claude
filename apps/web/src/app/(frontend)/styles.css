@@ -736,3 +736,13 @@ input:focus {
     display: none;
   }
 }
+
+.field-error {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+}

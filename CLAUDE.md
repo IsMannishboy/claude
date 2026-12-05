@@ -52,6 +52,16 @@ pnpm seed:reset    # удалить ТОЛЬКО сид-данные
 - Код: `apps/web/src/seed/`. Каталог — через Payload Local API, заказы — через настоящий HTTP api (как покупатели). Данные детерминированы (`SEED_RANDOM`), объём — `SEED_PRODUCTS`.
 - Сид-данные = всё, чем владеют аккаунты `@seed.local`. Реальные пользователи и их данные сид не трогает. Добавил коллекцию/таблицу — добавь её в сид и в `reset.ts`.
 
+## Общие контракты: `packages/contracts` (`@marketplace/contracts`)
+Всё, что должно совпадать в web и api, живёт **только здесь**, а не копируется:
+- форматы ответов api (`CartView`, `Order`, …), статусы заказов и переходы (`NEXT_STATUS`, `canTransition`, `BUYER_CANCELLABLE`), подписи статусов;
+- zod-схемы запросов (`checkoutSchema`, `addToCartSchema`, …) — api валидирует ими тело, форма в web — до отправки;
+- ключи Redis сессий, имена cookie, лимиты (`MAX_QUANTITY_PER_LINE`, `GUEST_CART_TTL_DAYS`);
+- `@marketplace/contracts/server` — только Node: внутренний токен (`internalToken`, `verifyInternalToken`). В клиентских компонентах не импортировать.
+
+Пакет собирается в `dist` автоматически при `pnpm install`. Меняешь контракты — `pnpm build:contracts` (или `pnpm dev:contracts` в фоне), затем `pnpm typecheck`: TypeScript покажет все места в web и api, которые надо поправить.
+Изменение `ORDER_STATUSES` требует миграции api (enum в Postgres).
+
 ## Payload
 - Схема БД меняется только миграциями: после правки коллекций `pnpm --filter web migrate:create <name>`, затем `pnpm --filter web generate:types`. Auto-push выключен.
 - Права доступа — в `apps/web/src/access`, тесты на них — `apps/web/tests/int/access.int.spec.ts`. Меняешь права — обнови тесты.
@@ -63,9 +73,7 @@ pnpm seed:reset    # удалить ТОЛЬКО сид-данные
 - БД — Drizzle, таблицы только в схеме `app` (`src/database/schema/`). После изменения схемы: `pnpm --filter api db:generate --name <name>`; миграции применяются при старте.
 - В схему `payload` из api не писать: данные Payload — через его API.
 - Авторизация в api: `@Auth()` / `@Auth('seller')` + `@CurrentUser()` из `src/auth/auth.decorators.ts`. Вход/выход — только в web (Payload). Подробно — `docs/ARCHITECTURE.md`, раздел «Аутентификация».
-- Ключи Redis `session:<sid>` и `user-sessions:<id>` — общий контракт api (`src/auth/session-cache.ts`) и web (`src/lib/sessionCache.ts`); меняешь в одном месте — меняй в обоих.
 - `PAYLOAD_SECRET` у api и web обязан совпадать (в Docker берётся из корневого `.env`).
 - Остатки товаров меняет только Payload (`apps/web/src/endpoints/stock.ts`); api вызывает его через `StockClient`. Не писать в `payload.products` из api.
-- Статусы заказов: `NEXT` в `apps/api/src/orders/orders.service.ts` и `NEXT_STATUS` в `apps/web/src/lib/apiShared.ts` должны совпадать.
-- Страницы витрины ходят в api на сервере через `apiGet` (`src/lib/api.ts`, только server), браузерный код — через относительный `/v1/*`; общие типы — `src/lib/apiShared.ts`.
+- Страницы витрины ходят в api на сервере через `apiGet` (`src/lib/api.ts`, только server), браузерный код — через относительный `/v1/*`.
 - Новые переменные окружения — добавлять в `src/config/env.ts` (zod) и `.env.example`.
