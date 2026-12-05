@@ -1,6 +1,8 @@
 # web — витрина + CMS (Next.js + Payload 3)
 
-- `/` — витрина (пока заглушка)
+- `/` — каталог: поиск `?q=`, категория `?category=<slug>`, страницы `?page=`
+- `/products/<slug>` — страница товара
+- `/login`, `/register` — вход и регистрация покупателей (Payload REST)
 - `/admin` — админка Payload (только admin и seller)
 - `/api/*` — REST API Payload, `/api/graphql` — GraphQL
 - `/v1/*` — проксируется в `apps/api` (`API_INTERNAL_URL`)

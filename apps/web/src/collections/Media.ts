@@ -27,6 +27,12 @@ export const Media: CollectionConfig = {
     mimeTypes: ['image/*'],
     // In Docker this is a volume (/data/media); locally defaults to apps/web/media.
     staticDir: process.env.MEDIA_DIR || 'media',
+    // Generated once on upload (sharp); the storefront never serves originals in lists.
+    imageSizes: [
+      { name: 'card', width: 600, height: 600, position: 'centre' },
+      { name: 'large', width: 1200, withoutEnlargement: true },
+    ],
+    adminThumbnail: 'card',
   },
   fields: [
     { name: 'alt', type: 'text', required: true },

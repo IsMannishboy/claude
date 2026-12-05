@@ -45,7 +45,8 @@ pnpm infra:down
 ## Payload
 - Схема БД меняется только миграциями: после правки коллекций `pnpm --filter web migrate:create <name>`, затем `pnpm --filter web generate:types`. Auto-push выключен.
 - Права доступа — в `apps/web/src/access`, тесты на них — `apps/web/tests/int/access.int.spec.ts`. Меняешь права — обнови тесты.
-- Деньги — целые числа в копейках.
+- Деньги — целые числа в копейках; показывать через `formatPrice` (`apps/web/src/lib/money.ts`).
+- Витрина читает данные только через `src/lib/catalog.ts` (Local API с `overrideAccess: false` от имени текущего пользователя) — права Payload действуют и на витрине.
 
 ## api (NestJS 12, ESM)
 - ESM: относительные импорты с расширением `.js` (`./foo.js`).
