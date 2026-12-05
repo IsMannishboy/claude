@@ -1,0 +1,31 @@
+# front -> nginx -> app (NestJS + Payload) -> postgres / redis
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["80:80"]
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [app]
+
+  app:
+    build: .
+    env_file: .env
+    volumes:
+      - media:/app/media
+    depends_on: [postgres, redis]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data  # no backups yet
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:
+  media:
