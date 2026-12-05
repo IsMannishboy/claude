@@ -151,8 +151,14 @@ input:focus {
 
 .catalog {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: 32px;
+}
+
+/* Grid items default to min-width: auto, so a wide child (the scrollable
+   category strip on phones) would stretch the whole page sideways. */
+.catalog > * {
+  min-width: 0;
 }
 
 .sidebar-title {
@@ -381,7 +387,7 @@ input:focus {
 
 @media (max-width: 800px) {
   .catalog {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 

@@ -18,6 +18,8 @@
     "typecheck": "pnpm -r typecheck",
     "dev:api": "pnpm --filter api start:dev",
     "build:api": "pnpm --filter api build",
+    "seed": "docker compose --profile seed run --rm --build seed",
+    "seed:reset": "docker compose --profile seed run --rm --build seed reset",
     "dev:contracts": "pnpm --filter @marketplace/contracts dev",
     "build:contracts": "pnpm --filter @marketplace/contracts build"
   }

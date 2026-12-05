@@ -26,6 +26,14 @@ pnpm dev:web                       # http://localhost:3000
 
 Цена товара хранится целым числом в **копейках** (`199900` = 1999,00 ₽).
 
+## Тестовые данные
+```
+pnpm seed               # из корня: в Docker (картинки попадают в том media)
+pnpm seed:reset         # удалить только сид-данные
+pnpm --filter web seed [all|catalog|orders|reset]   # локально, картинки в apps/web/media
+```
+Аккаунты `*@seed.local` / `seed12345`. Подробнее — `src/seed/index.ts`.
+
 ## Миграции
 Схема БД меняется **только миграциями** (auto-push выключен). Таблицы лежат в схеме `payload`.
 ```
