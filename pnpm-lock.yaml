@@ -28,6 +28,9 @@ importers:
       ioredis:
         specifier: ^6.1.1
         version: 6.1.1(supports-color@8.1.1)
+      jose:
+        specifier: ^6.2.19
+        version: 6.2.19
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -119,6 +122,9 @@ importers:
       graphql:
         specifier: ^16.8.1
         version: 16.15.0
+      ioredis:
+        specifier: ^6.1.1
+        version: 6.1.1(supports-color@8.1.1)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.17(supports-color@8.1.1))(@types/node@22.19.9)(babel-plugin-macros@3.1.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
@@ -4367,6 +4373,9 @@ packages:
 
   jose@5.10.0:
     resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
+
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
 
   joycon@3.1.1:
     resolution: {integrity: sha512-34wB/Y7MW7bzjKRjUKTa46I2Z7eV62Rkhva+KkopW7Qvv/OSWBqvkSY7vusOPrNuZcUG3tApvdVgNB8POj3SPw==}
@@ -10289,6 +10298,8 @@ snapshots:
     optional: true
 
   jose@5.10.0: {}
+
+  jose@6.2.19: {}
 
   joycon@3.1.1: {}
 

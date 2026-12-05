@@ -20,12 +20,15 @@ services:
     environment:
       DATABASE_URL: *db-url
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET in .env (openssl rand -hex 32)}
+      REDIS_URL: redis://redis:6379 # invalidates api's session cache on logout / user change
     ports:
       - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-3000}:3000"
     volumes:
       - media:/data/media # uploaded product images
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       api:
         condition: service_healthy
@@ -44,6 +47,10 @@ services:
     environment:
       DATABASE_URL: *db-url
       REDIS_URL: redis://redis:6379
+      # Same secret as web: api verifies Payload login tokens itself.
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET in .env (openssl rand -hex 32)}
+      # On a session-cache miss api asks web who the user is.
+      WEB_INTERNAL_URL: http://web:3000
     # no "ports": reachable only from web over the internal network
     depends_on:
       postgres:
