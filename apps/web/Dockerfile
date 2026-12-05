@@ -25,6 +25,15 @@ ENV API_INTERNAL_URL=$API_INTERNAL_URL \
     DATABASE_URL=postgres://build:build@localhost:5432/build
 RUN pnpm --filter web build
 
+# --- seed runner: full sources + dev deps, never shipped ---
+# docker compose --profile seed run --rm seed [all|catalog|orders|reset]
+FROM build AS seed
+# Fonts so generated product images can render Cyrillic titles.
+RUN apk add --no-cache font-dejavu fontconfig
+ENV HOME=/tmp
+ENTRYPOINT ["pnpm", "--filter", "web", "seed"]
+CMD ["all"]
+
 # --- runtime: Next.js standalone output, no dev dependencies ---
 FROM node:22.23.5-alpine AS runner
 WORKDIR /app

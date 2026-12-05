@@ -40,6 +40,31 @@ services:
       retries: 5
       start_period: 30s
 
+  # Test data, run on demand only (not started by `docker compose up`):
+  #   docker compose --profile seed run --rm seed          catalog + orders
+  #   docker compose --profile seed run --rm seed reset    remove seed data only
+  seed:
+    profiles: ["seed"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: seed
+    # Same uid as the web container, so web can later replace/delete seeded images.
+    user: "100:101"
+    environment:
+      DATABASE_URL: *db-url
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET in .env (openssl rand -hex 32)}
+      REDIS_URL: redis://redis:6379
+      MEDIA_DIR: /data/media
+      WEB_URL: http://web:3000
+      SEED_PRODUCTS: ${SEED_PRODUCTS:-120}
+      SEED_RANDOM: ${SEED_RANDOM:-42}
+    volumes:
+      - media:/data/media
+    depends_on:
+      web:
+        condition: service_healthy
+
   api:
     build:
       context: .
